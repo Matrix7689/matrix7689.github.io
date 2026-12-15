@@ -7,8 +7,8 @@ end: 2023-12
 location: Seattle, WA
 bullets:
   - "Refactored the cart's caching storage layer, saving **$1.74M** in infrastructure costs and making the shopping cart APIs **15 ms faster** (global TM99 latency)."
-  - Led a cross-team service migration that cut global TM99 latency by **10 ms** and reduced infrastructure cost.
-  - Designed translation and invocation strategies for a new service; reusing existing components saved **3–4 months** of implementation effort.
+  - Led a cross-team service migration that cut request payload size by **90%**, reducing global TM99 latency by **10 ms** across all APIs and lowering infrastructure cost.
+  - Designed bridging strategies for a new service by reusing existing components, saving **3–4 months** of implementation effort.
   - Kept a client team's migration to the new cart version backward compatible, with tracking metrics.
   - Restored **3 pipelines across 16 regions**, ran **6 peak-traffic simulations**, and built a mock-request testing framework.
   - Mentored **3 engineers**; ran knowledge-transfer sessions on internal debugging and log-query tools.

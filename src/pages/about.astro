@@ -6,16 +6,10 @@
 import Base from '../layouts/Base.astro';
 import Headshot from '../components/Headshot.astro';
 import SectionLogos from '../components/SectionLogos.astro';
-import { ABOUT, CAREER, yearsSince } from '../data/pages';
+import { ABOUT, fillYears } from '../data/pages';
 import { inlineMarkdown } from '../lib/inline';
 
-const fill = (p: string) =>
-  p.replace('{years}', String(yearsSince(CAREER.programmingSince))).replace('{proYears}', numberWord(yearsSince(CAREER.professionalSince)));
-// Jay writes small counts as words ("five of them professionally").
-function numberWord(n: number) {
-  return ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
-}
-const story = ABOUT.story.map((s) => ({ ...s, paragraphs: s.paragraphs.map(fill) }));
+const story = ABOUT.story.map((s) => ({ ...s, paragraphs: s.paragraphs.map(fillYears) }));
 
 // Photo width: 13rem beside the text from 64rem, 12rem above it below that (see .about__photo).
 const HEADSHOT_SIZES = '(min-width: 64rem) 13rem, 12rem';

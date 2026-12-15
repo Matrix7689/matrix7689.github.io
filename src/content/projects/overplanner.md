@@ -30,7 +30,7 @@ featured: true
 order: 0
 ---
 
-Started in October 2026 and still in development. Released under the MIT license.
+Started in October 2026 and still in development. Open source on GitHub under the MIT license.
 
 ## Features
 
@@ -70,4 +70,4 @@ The capture app lives at `/capture/` on the same server.
 
 ## How it was built
 
-Vibe coded with Claude: the app was described in plain language and built through conversation, with Claude writing the code.
+Built with Claude through AI-assisted (vibe) coding: the app was described in plain language and built through conversation, with Claude writing the code.

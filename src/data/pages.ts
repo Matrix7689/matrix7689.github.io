@@ -77,10 +77,10 @@ export const HOME = {
   ],
   // Resume "Software skills" plus LinkedIn's top skills. The Stage 3 list (N6) is a subset.
   skillGroups: [
-    { label: 'Languages', items: ['Java', 'Kotlin', 'C++', 'Python', 'C'] },
-    { label: 'Web & mobile', items: ['React', 'Node.js', 'JavaScript', 'HTML5', 'CSS3', 'PHP', 'MySQL', 'jQuery', 'Android Studio'] },
+    { label: 'Languages', items: ['Java', 'Kotlin', 'C++', 'Python', 'C', 'TypeScript'] },
+    { label: 'Web & mobile', items: ['React', 'Node.js', 'Express', 'REST APIs', 'JavaScript', 'HTML5', 'CSS3', 'PHP', 'MySQL', 'jQuery', 'Android Studio'] },
     { label: 'Platforms', items: ['AWS', 'GCP', 'Docker', 'Linux', 'Windows', 'Git'] },
-    { label: 'Practices', items: ['CI/CD', 'SDLC'] },
+    { label: 'Practices', items: ['Distributed systems', 'Caching', 'Load testing', 'Observability', 'CI/CD', 'SDLC'] },
     { label: 'Tools', items: ['Unity', 'Hammer World Editor', 'Adobe Premiere Pro', 'Adobe Photoshop', 'Anaconda'] },
   ],
 };
@@ -94,19 +94,28 @@ export const BLOG_INDEX = {
 export const CAREER = { programmingSince: 2011, professionalSince: 2021 };
 /** Whole years since a year, as of the build. */
 export const yearsSince = (year: number) => new Date().getFullYear() - year;
+// Jay writes small counts as words ("the last five professionally").
+const numberWord = (n: number) =>
+  ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
+/** Fills {years} and {proYears} in copy from CAREER, as of the build. */
+export const fillYears = (text: string) =>
+  text
+    .replace('{years}', String(yearsSince(CAREER.programmingSince)))
+    .replace('{proYears}', numberWord(yearsSince(CAREER.professionalSince)));
 
 export const ABOUT = {
   // Approved by Jay with the last clause removed (N4, Stage 3 checkpoint).
   bio: "I'm a software engineer on Amazon's Shopping Cart team in Seattle. Before Amazon I studied CS at USC, and before that I spent years designing 3D game levels and running gaming servers.",
-  // Home "~/about" text, Jay's own words verbatim (Stage 4 checkpoint). Followed by a "more about me" button.
+  // Home "~/about" text, Jay's own words (December 2026). Followed by a "more about me" button.
+  // {years} and {proYears} are filled in by fillYears, as on the About page.
   summary: [
-    'I’m a software engineer on Amazon’s Shopping Cart team, building the backend behind every cart for billions of customers in the US, Japan, Europe, and India. Anyone can build a cart. The hard part is keeping it fast, always available, and accurate, even through migrations, traffic spikes, and bot attacks.',
-    // (proposed) Jay's two gaming startups, taken to be Drag2Death and Mammoth Gaming; facts from their role entries.
-    'Before Amazon, I ran two gaming startups in Mumbai, Drag2Death and Mammoth Gaming, where we served 100,000+ users on our game servers and organized 32 eSports events.',
-    'Away from work, you’ll find me writing tech blogs, playing badminton, or lost in a video game.',
+    'I’m a software engineer on Amazon’s Shopping Cart team. We build the backend behind 1 billion carts, a Tier-1 service that every Amazon customer relies on. My team keeps it fast, always available and accurate, even through migrations, traffic spikes and bot attacks.',
+    'I like solving complex problems, and I’ve been programming for {years} years, the last {proYears} professionally.',
+    'Before Amazon, I ran two gaming startups in Mumbai, Drag2Death and Mammoth Gaming. Our game servers served 100,000+ users, and we organized 32 eSports events.',
+    'Away from work, I write tech blogs, play badminton, and get lost in video games.',
   ],
-  // The About page: Jay's own text (Stage 8 checkpoint), shown with his photo and nothing else. **bold** marks
-  // key facts (rendered by inlineMarkdown).
+  // The About page: Jay's own text (December 2026), shown with his photo and nothing else. **bold** is
+  // supported (rendered by inlineMarkdown) but this version uses none.
   // {years} and {proYears} are filled in at build time from CAREER (Jay: programming since 2011, 8th
   // grade Java), so they stay right each year. `logos` name SVGs in src/assets/logos/ (missing ones are
   // skipped, so a file Jay adds later just appears).
@@ -115,40 +124,39 @@ export const ABOUT = {
       heading: null,
       logos: [],
       paragraphs: [
-        // (proposed) Reworded at Jay's request, opening with his own first sentence.
-        'I’m a software engineer on Amazon’s Shopping Cart team. I’ve been programming for **{years} years**, the last {proYears} professionally. I started with Java, C, C++ and Python, and **Java is still my strongest language**. Before any of that, though, there were games.',
+        'I’m a software engineer on Amazon’s Shopping Cart team. I’ve been programming for {years} years, the last {proYears} professionally. Java, C, C++ and Python came first, and Java is still my strongest language. Before any of that, though, there were games.',
       ],
     },
     {
-      heading: 'Games first',
+      heading: 'Counter-Strike Obsession',
       logos: ['counterstrike', 'csgo', 'cs-source'],
       paragraphs: [
-        '**From 2011 to 2019**, I designed 3D levels and ran game servers for Counter-Strike: Global Offensive and Counter-Strike: Source. It began as a side project next to school and college, and I learned to balance both. I picked up level design from YouTube series, blogs, and veteran map designers. My early maps were rough, but they got better with practice. Over time, **40 of them** went up on GameBanana and Steam Workshop and collected **over 1 million downloads** and **1.3 million views**. I built **the Taj Mahal** from scratch, which took a month. My Lego-themed and sci-fi maps went viral and were **featured on the Steam front page**. I later hosted a YouTube series of map-making workshops, with **500 to 1,000 viewers per live stream**.',
-        'The technical side taught me just as much. I configured and maintained game servers on **AWS** and in local data centers, handled **DDoS attacks**, and worked with data centers to keep latency low for players. The same skills carried over to the **two gaming startups** I ran in Mumbai, Drag2Death and Mammoth Gaming, and to running technical operations for **32 eSports events** in India, both online and LAN. Keeping a live service up while real people depend on it was my first lesson in operations, long before my first engineering job.',
+        'From 2011 to 2019, I did almost anything related to Counter-Strike (CSS and CSGO): designing 3D levels, hosting online game servers, organizing tournaments online and offline, and handling livestreams. It began as a side project next to school and college, and it taught me to balance both. I picked up level design from YouTube series, blogs and veteran map designers. My early maps were rough, but they improved with practice. Over time I published 40 maps on GameBanana and Steam Workshop, with over 1 million downloads and 1.3 million views. The hardest and most time-consuming was a Taj Mahal built from scratch, which took a month. My Lego-themed and sci-fi maps went viral and were featured on the Steam front page. I later hosted a YouTube series of map-making workshops, with 500 to 1,000 viewers per livestream.',
+        'The technical side taught me just as much. I configured and maintained game servers on AWS and in local data centers, handled DDoS attacks, and worked with data centers to keep latency low for players. The same skills carried into the two gaming startups I ran in Mumbai, Drag2Death and Mammoth Gaming, and into technical operations for 32 eSports events in India, both online and LAN.',
       ],
     },
     {
-      heading: 'Engineering',
+      heading: 'Engineering at Amazon',
       logos: ['amazon'],
       paragraphs: [
-        'Gaming is a hobby now. What stayed with me was the pull of complex problems. That led to an **MS in Computer Science** at the **University of Southern California**, and then to Amazon.',
-        'Working on a large service changed what I thought the job was. At first, coding felt like the whole thing. It isn’t. Software engineering is design documents, unit tests, launch dashboards, documentation, deployments, and then the code. The hard part was never typing the code. It was **knowing what to type**. That’s why I write down the problem and sketch a simple solution before I open an AI tool. AI makes code easy to produce, but it doesn’t make a system simple. I’d rather ship something I can still understand six months later.',
-        'What matters most comes after the code: deploying, testing, and making sure customers in prod see the correct results. Watching a change move from source through the pipeline, **from beta to prod**, is my favorite part of the work.',
+        'Gaming is a hobby now. What stayed with me was the pull of complex problems, which led to a master’s degree in Computer Science at the University of Southern California, and then to Amazon.',
+        'Anyone can build a basic shopping cart with CRUD APIs. The real challenge is building and maintaining a Tier-1 service that stays fast, available and accurate through migrations, traffic spikes and bot attacks. Working on a service that serves 1 billion carts changed what I thought the job was. At first, coding felt like the whole thing. It isn’t. Software engineering is design documents, unit tests, launch dashboards, documentation, deployments, and then the code. The hard part was never typing the code. It was knowing what to type. That’s why I write down the problem and sketch a simple solution before opening an AI tool. AI makes code easy to produce, but it doesn’t make a system simple, and I’d rather ship something I can still understand six months later.',
+        'What matters most comes after the code: deploying, testing, and making sure customers in prod see the correct results. Watching a change move through the pipeline from beta to prod is my favorite part of the job.',
       ],
     },
     {
       heading: 'How I work',
       logos: [],
       paragraphs: [
-        'Good mentors, peers, and managers shaped how I approach it. They taught me to stay calm when things get difficult, to keep a level head on-call, and to **mitigate first** and find the root cause afterward. They pushed me to look past the problem as stated and ask whether the solution holds up long-term. They also taught me to ask better questions: do the research first, then bring what I tried and what I think. When I’m stuck, I talk to someone early instead of grinding alone. A fresh perspective often saves days. In short, they taught me to be **solution-oriented**.',
+        'Good mentors, peers and managers shaped how I work today. They taught me to stay calm when things get difficult, on-call included, and to mitigate first and find the root cause afterward. They instilled strong coding principles (SOLID, the Boy Scout Rule, design patterns) and a solid work ethic, and they pushed me to look past the problem as stated and ask whether the solution holds up long-term. They also taught me to ask better questions: do the research first, then bring what I tried and what I think. When I’m stuck, I talk to someone early instead of grinding alone, because a fresh perspective often saves days. In short, they taught me to be solution-oriented.',
       ],
     },
     {
       heading: 'Outside work',
       logos: [],
       paragraphs: [
-        'I listen to a lot of music. According to Spotify, I listen to **15 different genres**. I love exploring new cuisines and traveling. I also play **badminton**, which is a great stress buster, and I can get competitive. Okay, I’m always competitive. After a long day of thinking, a game or a quiet evening does more for me than pushing through. I save the deep thinking for the big decisions and keep the small ones, like where to eat, easy.',
-        'Whenever there’s a chance to write, I do. Lately that means **tech blogs for software engineers**.',
+        'Music is a constant, and Spotify says I listen to 15 genres. I love exploring new cafes and traveling. Badminton is a great stress buster, and I can get competitive. Okay, I’m always competitive. After a long day of critical thinking, a game or a quiet evening does more for me than pushing through. I save the deep thinking for the big decisions and keep the small ones, like where to eat, easy. Post-work decision fatigue is real.',
+        'Whenever there’s a chance to write, I do. Lately, that’s been tech blogs for software engineers.',
       ],
     },
   ] as { heading: string | null; logos: string[]; paragraphs: string[] }[],
@@ -161,7 +169,7 @@ export const ABOUT = {
       start: '2019-08',
       end: '2021-05',
       location: 'Los Angeles',
-      coursework: ['Web Technologies', 'Analysis of Algorithms', 'Foundations of AI', '3-D Graphics and Rendering', 'Advanced Mobile Devices and Game Consoles'],
+      coursework: ['Web Technologies', 'Analysis of Algorithms', 'Foundations of Artificial Intelligence', '3-D Graphics and Rendering', 'Advanced Mobile Devices and Game Consoles'],
     },
     {
       level: 'university',
@@ -184,7 +192,7 @@ export const ABOUT = {
     },
   ] as { level: 'university' | 'school'; school: string; affiliation?: string; degree: string; start: string; end: string; location: string; coursework: string[] }[],
   // N7: Jay replaces public/Jay_Parekh_Resume.pdf himself; update the size in this label when he does.
-  resumeLabel: 'Download resume (PDF, 217 KB)',
+  resumeLabel: 'Download resume (PDF, 310 KB)',
   // N8 was "no headshot" (Stage 3). Jay later supplied two (Stage 5 follow-up): src/assets/about/headshot-{light,dark}.jpg,
   // shown in the home about section. This field is for the /about/ page (Stage 8), still unset.
   headshot: null as string | null,

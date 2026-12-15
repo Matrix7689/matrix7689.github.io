@@ -574,6 +574,9 @@ Conventions for every stage:
 | Footer | §4.9 |
 
 ### 4.2 Experience data (home + about)
+
+> **Update (2026-12-14, Jay):** the December 2026 resume (`public/Jay_Parekh_Resume.pdf`) is now the source of truth for these facts. Where the text below differs, `src/content/experience/*.yaml` and `src/data/pages.ts` hold the current copy.
+
 **Amazon: Software Development Engineer II**, Shopping Cart · Dec 2023 – present · Seattle, WA
 (Jay supplied 9 bullets at the Stage 3 checkpoint; these are (proposed) tightenings with the same facts. Home shows the first 3.)
 - [*] Delivered cross-region cache consistency with a dual-write architecture and migration support, enabling large-scale regional transitions with zero customer impact.
@@ -644,12 +647,12 @@ Years (Jay, Stage 3 checkpoint): Mars rover Sep 2019, Halma Nov 2019. Per projec
 
 ### 4.6 About `/about/`
 - **Gaming startups** (after Stage 8): Jay's two gaming startups, taken to be Drag2Death and Mammoth Gaming, appear in the home summary and the About text. Key facts on the About page are bold.
-- **About text** (Stage 8 checkpoint): Jay's own text (`ABOUT.story`: intro, Games first, Engineering, How I work, Outside work) and his photo, nothing else. Programming years are computed from 2011 (8th-grade Java) and professional years from 2021. Monochrome logos sit beside the headings (`SectionLogos`; Amazon and Counter-Strike from Simple Icons, CC0; CS:GO and CS:Source to come from Jay if wanted; no Hammer logo). The home page links here with "more about me".
+- **About text** (Stage 8 checkpoint): Jay's own text (`ABOUT.story`: intro, Counter-Strike Obsession, Engineering at Amazon, How I work, Outside work) and his photo, nothing else. Programming years are computed from 2011 (8th-grade Java) and professional years from 2021. Monochrome logos sit beside the headings (`SectionLogos`; Amazon and Counter-Strike from Simple Icons, CC0; CS:GO and CS:Source to come from Jay if wanted; no Hammer logo). The home page links here with "more about me".
 - **Bio** (proposed, from old About text, re-centred on engineering): "I'm a software engineer on Amazon's Shopping Cart team in Seattle. Before Amazon I studied CS at USC, and before that I spent years designing 3D game levels and running gaming servers." (approved by Jay at the Stage 3 checkpoint with the last clause removed)
 - **Education:** USC, MS Computer Science, Aug 2019 – May 2021, Los Angeles; coursework: Web Technologies, Analysis of Algorithms, Foundations of AI, 3-D Graphics and Rendering, Advanced Mobile Devices and Game Consoles. Dwarkadas J. Sanghvi College of Engineering (University of Mumbai), BE Information Technology, Aug 2015 – May 2019; coursework: Data Structures & Algorithm Analysis, Computer Graphics & VR, OOP, Image Processing, Web Programming. Jai Hind College, Mumbai, high school (Computer Science), Aug 2013 – May 2015 (added back at the Stage 4 checkpoint). (GPA hidden per Q6.)
 - **Experience:** full timeline from §4.2.
 - **Elsewhere (secondary):** level design → archive link; led a 7-week online 3D-modelling workshop for 500+ students; head of technical operations for 24+ gaming servers serving 100,000+ users; organised 32 eSports events (Jay, Stage 3 checkpoint).
-- **Resume:** primary button "Download resume (PDF, 217 KB)" → `/Jay_Parekh_Resume.pdf`. Jay replaces the PDF himself later (N7); until then the existing file ships.
+- **Resume:** primary button "Download resume (PDF, 310 KB)" → `/Jay_Parekh_Resume.pdf`. Jay supplied the current PDF in December 2026 (N7).
 - **Headshot:** `NEEDS INPUT` (default: none; the old 177 px avatar is not reused).
 
 ### 4.7 Level Design archive (`/projects/level-design/`)

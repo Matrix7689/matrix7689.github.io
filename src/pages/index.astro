@@ -20,7 +20,7 @@ import PostListItem from '../components/PostListItem.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import EmptyState from '../components/EmptyState.astro';
 import { SITE } from '../site.config';
-import { HOME, ABOUT, CREDENTIALS, CAREER, yearsSince } from '../data/pages';
+import { HOME, ABOUT, CREDENTIALS, CAREER, fillYears, yearsSince } from '../data/pages';
 import { getPosts, postSlug } from '../lib/posts';
 import { careerTimeline } from '../lib/career';
 
@@ -127,7 +127,7 @@ const person = {
       <div class="about">
         <div class="about__text">
           <div class="prose summary">
-            {ABOUT.summary.map((p) => <p>{p}</p>)}
+            {ABOUT.summary.map((p) => <p>{fillYears(p)}</p>)}
           </div>
           <div class="about-more">
             <Button href="/about/" variant="secondary">more about me</Button>

@@ -1,20 +1,21 @@
 # SPEC §4.2. **bold** marks a metric. Bullets are (proposed) tightenings of Jay's own list
-# (Stage 3 checkpoint): same facts and numbers, ≤ 25 words each. The home page shows every bullet for now (Jay, Stage 4 checkpoint).
+# (Stage 3 checkpoint), aligned with the December 2026 resume. The home page shows every bullet for now (Jay, Stage 4 checkpoint).
 company: Amazon
 title: Software Development Engineer II
 team: Shopping Cart
 start: 2023-12
 location: Seattle, WA
 bullets:
-  - Delivered cross-region cache consistency with a dual-write architecture and migration support, enabling large-scale regional transitions with zero customer impact.
-  - Designed fault-tolerant merging of unauthenticated and authenticated cart sessions, preventing cart-state loss and supporting a major service migration with **>99.99%** success.
-  - Launched reliability, monitoring and load-testing improvements for multiple customer-facing APIs, improving peak-event readiness, deployment safety and incident response.
+  - Built a dual-write cache mechanism for a cross-region migration campaign, keeping data consistent throughout the migration with zero customer impact.
+  - Designed fault-tolerant merging of guest and signed-in cart sessions, preventing cart-state loss and supporting a major migration at **>99.99%** success on a service that serves **1 billion carts**.
+  - Added reliability, monitoring, throttling and load-testing improvements for multiple customer-facing APIs, improving peak-event readiness, deployment safety and incident response.
   - Migrated critical service integrations to secure authentication and encrypted traffic, coordinating a staged multi-team rollout with automated validation to full production coverage.
-  - Modernized internal dashboards and debugging tools and improved log traceability, reducing investigation time during incidents and production analysis.
-  - Led technical mentoring, including intern project delivery, cross-team onboarding and knowledge-sharing sessions that scaled best practices across partner teams.
+  - Modernized internal dashboards, debugging tools and log traceability, cutting incident investigation time from **15 minutes to 15 seconds**.
+  - Mentored an engineering intern through project delivery to a return offer and onboarded **2 engineers**; hosted knowledge-transfer and learning-series sessions across the team and partner teams.
   - Resolved dependency risks, streamlined configuration pipelines and reduced manual operational overhead, improving security, stability and service readiness across environments.
   - Enhanced the shopping cart's throttling mechanism against bot attacks, keeping the service available without interruption.
   - Kept the service documentation and dashboards up to date.
+  - Won **3** internal Amazon hackathons.
 showOnHome: true
 # Compact mode keeps these bullets (1-based; Claude's proposed picks, Stage 5 checkpoint).
 compactBullets: [1, 2, 4]

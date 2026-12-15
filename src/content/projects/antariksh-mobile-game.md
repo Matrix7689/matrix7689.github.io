@@ -3,8 +3,8 @@
 title: Antariksh Mobile Game
 summary: "Antariksh: A Space Odyssey, a Unity game for Android with three mission types on each of four planets, built by a team of 7."
 year: 2020
-stack: [Unity, C#]
-context: CSCI 526, USC · team of 7 · Android
+stack: [Unity, C#, Android]
+context: CSCI 526, USC · team of 7
 # No public GitHub repo (Jay). Planet names and the playlist link confirmed by Jay.
 links:
   more:
