@@ -27,8 +27,8 @@ export const SITE = {
     // "GameBanana Submissions" button on the archive (Jay, Stage 7 revision).
     gamebanana: 'https://gamebanana.com/members/submissions/mods/1281978',
   } satisfies SiteLinks,
-  // SPEC D6: canonical of a cross-post points to Medium unless the post overrides it.
-  preferMediumCanonical: true,
+  // SPEC D6: false = this site is the canonical for every post, Medium cross-posts included (Jay, Dec 16, 2026).
+  preferMediumCanonical: false,
   // SPEC Q3: footer block-letter wordmark.
   wordmark: 'JP',
 } as const;

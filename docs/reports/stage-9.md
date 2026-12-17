@@ -87,9 +87,9 @@ lowest across 42 runs: performance 100, accessibility 100, best-practices 100, s
 ## Human checkpoint
 1. Approve the OG image (`public/og/default.png`).
 2. Approve the three rewritten descriptions above.
-3. **Decision on blog canonicals (D6).** The 3 posts' canonicals point to Medium (`preferMediumCanonical: true`), so
-   search engines treat Medium as the original and rank it instead of this site. Flipping it to `false` in
-   `src/site.config.ts` makes this site the original. Search engines don't show both copies for the same search, so
-   whichever copy is canonical gets the traffic.
+3. ~~Decision on blog canonicals (D6).~~ **Decided (Jay, Dec 16, 2026): this site.** `preferMediumCanonical` is now
+   `false`. Each post's canonical, `og:url` and BlogPosting `mainEntityOfPage` are its own URL here; the Medium copy is
+   `sameAs`, and the notice reads "Also published on Medium →". To finish the switch, use Medium's
+   "Import a story" on each post (or set its canonical link) so the Medium copies point back here.
 4. After deploy: submit `https://matrix7689.github.io/sitemap-index.xml` in Google Search Console and Bing Webmaster
    Tools (needs Jay's account).

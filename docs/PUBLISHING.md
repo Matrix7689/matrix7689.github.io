@@ -69,7 +69,7 @@ The three launch posts were imported this way (Stage 3 report). Their text was c
 The rule (SPEC D6): `canonical = canonicalUrl ?? (preferMediumCanonical && mediumUrl) ?? this page`.
 
 - **One post:** set `canonicalUrl: https://matrix7689.github.io/blog/<slug>/` in its frontmatter to make this site the canonical, even though it's also on Medium. The notice then says "Also published on Medium →".
-- **Every post:** set `preferMediumCanonical: false` in `src/site.config.ts`. Cross-posts then point their canonical here. Medium also lets you set a canonical link on the Medium copy; set it to this site if you go that way.
+- **Every post (current setting, Dec 16, 2026):** `preferMediumCanonical: false` in `src/site.config.ts`, so cross-posts point their canonical here and say "Also published on Medium →". Set it to `true` to make Medium the canonical again. Medium also lets you set a canonical link on the Medium copy; set it to this site if you go that way.
 
 ## (e) Drafts and tags
 
