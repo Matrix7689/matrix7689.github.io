@@ -1,7 +1,6 @@
 ---
 # Facts from the Overplanner repo (README.md, docs/DETAILS.md, CHANGELOG.md, package.json) and Jay's brief; see docs/reports/overplanner-project.md. Summary is (proposed).
-# NEEDS INPUT: the "How it was built" section (the vibe-coded disclosure) is (proposed). Jay to approve or reword it.
-# NEEDS INPUT: confirm the GitHub repo is public. `git ls-remote` returned its head on 2026-11-11.
+# The repo is public and the app was built with AI-assisted (vibe) coding: both confirmed by the December 2026 resume.
 # No live demo: the app is self-hosted, so there is no `live` link. No version number or last-updated date: it is still in development.
 title: Overplanner
 summary: A self-hosted task and notes app, an alternative to Google Keep, with plain JSON file storage and quick capture from a phone.

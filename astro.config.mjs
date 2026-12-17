@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { readingTimePlugin } from './src/lib/remark-reading-time.ts';
 import { codeBlocksPlugin, imagesPlugin } from './src/lib/markdown-plugins.ts';
 import pruneOriginals from './src/integrations/prune-originals.mjs';
+import sitemap from '@astrojs/sitemap';
 
 // The one place the site URL is set (SPEC D1). A custom domain only needs SITE_URL.
 const SITE_URL = process.env.SITE_URL ?? 'https://matrix7689.github.io';
@@ -49,6 +50,14 @@ export default defineConfig({
     processor: satteri({ mdastPlugins: [readingTimePlugin], hastPlugins: [codeBlocksPlugin, imagesPlugin] }),
     shikiConfig: { theme: monoTheme },
   },
-  integrations: [fixtureRoutes(), pruneOriginals()],
+  // SPEC D13 / Stage 9 task 3: sitemap-index.xml, without the styleguide (and the fixture pages under it), the 404
+  // page or the works-2.html redirect stub. Drafts never get a page, so they are never listed. robots.txt is src/pages/robots.txt.ts.
+  integrations: [
+    fixtureRoutes(),
+    pruneOriginals(),
+    sitemap({
+      filter: (page) => !/\/(_styleguide\/|404\/?$|works-2(\.html)?\/?$)/.test(new URL(page).pathname),
+    }),
+  ],
   devToolbar: { enabled: false },
 });

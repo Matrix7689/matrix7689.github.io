@@ -6,6 +6,7 @@ import Tag from '../components/Tag.astro';
 import Toc from '../components/Toc.astro';
 import PrevNext from '../components/PrevNext.astro';
 import { isoDate } from '../lib/dates';
+import { personRef } from '../lib/person';
 import '../styles/prose.css';
 import '../styles/code.css';
 
@@ -38,9 +39,34 @@ const withSuffix = `${title} · Jay Parekh`;
 const pageTitle = withSuffix.length <= 70 ? withSuffix : title;
 // TOC whenever there are ≥ 3 h2/h3 (Jay, Stage 5 checkpoint: the 5-minute minimum hid it on a 4-minute post).
 const showToc = headings.filter((h) => h.depth === 2 || h.depth === 3).length >= 3;
+// JSON-LD BlogPosting (SPEC Stage 9 task 2). mainEntityOfPage = the canonical (Medium for cross-posts, D6).
+const self = new URL(Astro.url.pathname, Astro.site).href;
+const blogPosting = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description: summary,
+  datePublished: isoDate(date),
+  dateModified: isoDate(updated ?? date),
+  author: personRef(Astro.site!),
+  url: self,
+  mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+  image: new URL('/og/default.png', Astro.site).href,
+  keywords: tags.join(', '),
+  ...(mediumUrl ? { sameAs: mediumUrl } : {}),
+};
 ---
 
-<Base title={pageTitle} description={summary} current="blog" canonical={canonical}>
+<Base
+  title={pageTitle}
+  description={summary}
+  current="blog"
+  canonical={canonical}
+  type="article"
+  published={isoDate(date)}
+  modified={isoDate(updated ?? date)}
+  jsonLd={[blogPosting]}
+>
   <article class="container post">
     <header class="post__head">
       <p class="back"><a href="/blog/">← all posts</a></p>

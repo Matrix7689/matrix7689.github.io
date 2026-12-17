@@ -15,7 +15,7 @@
     "build:fixtures": "cross-env INCLUDE_FIXTURES=1 SHOW_DRAFTS=1 astro build",
     "check:budgets": "node scripts/check-budgets.mjs",
     "check:originals": "node scripts/check-originals.mjs",
-    "check:html": "html-validate \"dist/**/*.html\"",
+    "check:html": "html-validate \"dist/**/*.html\" && node scripts/check-seo.mjs",
     "check:links": "node scripts/check-links.mjs",
     "check:links:external": "node scripts/check-links.mjs --external",
     "check:inputs": "node scripts/check-inputs.mjs",
@@ -27,12 +27,15 @@
     "inventory": "node scripts/inventory.mjs",
     "repo:size": "node scripts/repo-size.mjs",
     "import:levels": "node scripts/import-levels.mjs",
-    "media:frames": "node scripts/extract-frames.mjs"
+    "media:frames": "node scripts/extract-frames.mjs",
+    "og:default": "node scripts/og-default.mjs",
+    "check:seo": "node scripts/check-seo.mjs"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@astrojs/markdown-satteri": "0.4.6",
     "@astrojs/rss": "4.0.20",
+    "@astrojs/sitemap": "3.7.8",
     "@emnapi/runtime": "1.11.3",
     "@lhci/cli": "0.17.0",
     "@types/node": "24.19.2",
@@ -40,6 +43,7 @@
     "cross-env": "10.1.0",
     "ffmpeg-static": "5.3.0",
     "geist": "1.10.0",
+    "harfbuzzjs": "1.6.4",
     "html-validate": "11.29.0",
     "linkinator": "8.1.0",
     "sharp": "0.35.6",

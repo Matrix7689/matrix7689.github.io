@@ -8,6 +8,7 @@ import Headshot from '../components/Headshot.astro';
 import SectionLogos from '../components/SectionLogos.astro';
 import { ABOUT, fillYears } from '../data/pages';
 import { inlineMarkdown } from '../lib/inline';
+import { personJsonLd } from '../lib/person';
 
 const story = ABOUT.story.map((s) => ({ ...s, paragraphs: s.paragraphs.map(fillYears) }));
 
@@ -15,7 +16,7 @@ const story = ABOUT.story.map((s) => ({ ...s, paragraphs: s.paragraphs.map(fillY
 const HEADSHOT_SIZES = '(min-width: 64rem) 13rem, 12rem';
 ---
 
-<Base title="About · Jay Parekh" description="About Jay Parekh: software engineer on Amazon's Shopping Cart team, and before that a Counter-Strike level designer." current="about">
+<Base title="About · Jay Parekh" description="About Jay Parekh: software engineer on Amazon's Shopping Cart team, and before that a Counter-Strike level designer." current="about" jsonLd={[personJsonLd(Astro.site!)]}>
   <div class="container about">
     <article class="about__text">
       <h1>~/about</h1>

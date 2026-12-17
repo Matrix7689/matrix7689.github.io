@@ -486,6 +486,8 @@ Conventions for every stage:
 
 **Human checkpoint:** Jay approves the OG image and the page titles and descriptions.
 
+> **Done (Dec 16, 2026):** see `docs/reports/stage-9.md`. `robots.txt` is built by `src/pages/robots.txt.ts` (follows `SITE_URL`, D1) instead of `public/robots.txt`; `scripts/check-seo.mjs` runs in `check:html`.
+
 ---
 
 ### Stage 10 — Deployment pipeline (no cutover yet)
