@@ -36,6 +36,7 @@ const xHandle = SITE.links.x ? `@${new URL(SITE.links.x).pathname.split('/').fil
 <link rel="alternate" type="application/rss+xml" title={`${SITE.name} · Blog`} href={new URL('/rss.xml', site).href} />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+{Astro.url.pathname === '/' && <meta name="google-site-verification" content="2t5Ep2VEXjRwtEQOJtW5qPH5vNxrLfacQrwosV4o5Y4" />}
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE.name} />
 <meta property="og:title" content={title} />
