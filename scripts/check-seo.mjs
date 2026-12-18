@@ -10,6 +10,8 @@ const DIST = fileURLToPath(new URL('../dist/', import.meta.url));
 const SITE = (process.env.SITE_URL ?? 'https://matrix7689.github.io').replace(/\/$/, '');
 // Not indexed: the styleguide (and the fixture pages under it), the 404 page and the works-2.html redirect stub.
 const EXCLUDED = (path) => path.startsWith('_styleguide/') || path === 'works-2.html';
+// Indexable but left out of the sitemap: the blog tag pages.
+const NOT_IN_SITEMAP = (url) => url.includes('/blog/tags/');
 
 const pages = [];
 const walk = (dir) => {
@@ -64,8 +66,8 @@ const sitemapFile = join(DIST, 'sitemap-0.xml');
 if (!existsSync(join(DIST, 'sitemap-index.xml')) || !existsSync(sitemapFile)) errors.push('sitemap-index.xml or sitemap-0.xml is missing');
 else {
   const listed = new Set([...readFileSync(sitemapFile, 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]));
-  for (const url of indexable) if (!listed.has(url)) errors.push(`sitemap: missing ${url}`);
-  const wanted = new Set(indexable);
+  const wanted = new Set(indexable.filter((url) => !NOT_IN_SITEMAP(url)));
+  for (const url of wanted) if (!listed.has(url)) errors.push(`sitemap: missing ${url}`);
   for (const url of listed) if (!wanted.has(url)) errors.push(`sitemap: lists ${url}, which is not an indexable page`);
 }
 if (!existsSync(join(DIST, 'robots.txt'))) errors.push('robots.txt is missing');
@@ -73,4 +75,4 @@ if (!existsSync(join(DIST, 'robots.txt'))) errors.push('robots.txt is missing');
 if (errors.length) {
   console.error(`SEO check: ${errors.length} problem(s)\n  ${errors.join('\n  ')}`);
   process.exitCode = 1;
-} else console.log(`SEO check: ${indexable.length + 1} pages ok (titles, descriptions, canonicals, og:image, one h1); sitemap lists all ${indexable.length} indexable pages`);
+} else console.log(`SEO check: ${indexable.length + 1} pages ok (titles, descriptions, canonicals, og:image, one h1); sitemap lists all ${indexable.filter((url) => !NOT_IN_SITEMAP(url)).length} indexable pages outside /blog/tags/`);
