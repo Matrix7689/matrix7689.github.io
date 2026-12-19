@@ -188,14 +188,18 @@ a:focus-visible {
   outline-offset: 2px;
 }
 
-/* A section reached by an in-page link (search result, rail) is outlined, then the outline fades. */
-:target:not(body, main) {
-  outline: var(--ring-width) solid var(--ring);
+/* A search result's section (a role or school, an About part) is outlined when reached, then the outline fades.
+   Other anchors (rail, blog contents, footnotes) are not. Under reduced motion it stays, dashed, so it can't
+   pass for a focus ring. */
+.role:target,
+.part:target {
+  outline: var(--ring-width) dashed var(--ring);
   outline-offset: var(--space-2);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :target:not(body, main) {
+  .role:target,
+  .part:target {
     animation: target-fade 2.4s ease-in forwards;
   }
 }

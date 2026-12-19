@@ -50,3 +50,22 @@ test('limit caps results', () => {
   assert.equal(search(ix, 'e', 2).length, 0);
   assert.ok(search(ix, 'ca', 1).length <= 1);
 });
+
+// Final review: short terms and synonyms match whole words only (no "ci" → "Circle", no "api" → "rest" as in sleep).
+const noisy: SearchEntry[] = [
+  { url: '/a/', section: 'a', title: 'Gaming', tags: [], text: 'Partnerships with Circle Gaming. Get some rest after work.' },
+  { url: '/b/', section: 'b', title: 'Service', tags: [], text: 'Designed REST APIs and a CI pipeline.' },
+];
+const noisyUrls = (q: string) => search(noisy, q).map((h) => h.entry.url);
+test('short typed terms match whole words only', () => {
+  assert.deepEqual(noisyUrls('ci'), ['/b/']);
+  assert.deepEqual(noisyUrls('ga'), []);
+  assert.deepEqual(noisyUrls('gam'), ['/a/']);
+});
+test('synonyms match whole words only', () => {
+  assert.deepEqual(noisyUrls('api'), ['/b/']);
+  assert.deepEqual(noisyUrls('continuous integration'), ['/b/']);
+});
+test('no limit returns every hit', () => {
+  assert.equal(search(noisy, 'service', Infinity).length, 1);
+});

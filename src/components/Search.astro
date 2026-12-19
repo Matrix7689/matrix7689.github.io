@@ -28,7 +28,8 @@
 </div>
 
 <script>
-  import { search, type SearchEntry, type SearchHit } from '../lib/search';
+  // The matcher loads with the index on first open (a separate chunk), so pages only carry this small script.
+  import type { SearchEntry, SearchHit } from '../lib/search';
 
   const toggle = document.getElementById('search-toggle') as HTMLButtonElement;
   const panel = document.getElementById('search-panel') as HTMLDivElement;
@@ -36,7 +37,9 @@
   const status = document.getElementById('search-status') as HTMLParagraphElement;
   const list = document.getElementById('search-results') as HTMLUListElement;
 
+  const MAX_RESULTS = 8;
   let index: SearchEntry[] | null = null;
+  let search: typeof import('../lib/search').search;
   let failed = false;
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') => {
@@ -48,9 +51,12 @@
 
   function load() {
     if (index || failed) return;
-    fetch('/search.json')
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((data: SearchEntry[]) => {
+    Promise.all([
+      import('../lib/search'),
+      fetch('/search.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))),
+    ])
+      .then(([lib, data]: [typeof import('../lib/search'), SearchEntry[]]) => {
+        search = lib.search;
         index = data;
         render();
       })
@@ -80,9 +86,11 @@
     if (failed) return void (status.textContent = 'search unavailable offline');
     if (q.length < 2) return void (status.textContent = '');
     if (!index) return void (status.textContent = 'loading…');
-    const hits = search(index, q);
-    status.textContent = hits.length ? `${hits.length} result${hits.length === 1 ? '' : 's'}` : 'no matches';
-    list.append(...hits.map(item));
+    const hits = search(index, q, Infinity);
+    const shown = hits.slice(0, MAX_RESULTS);
+    const n = hits.length;
+    status.textContent = n === 0 ? 'no matches' : `${shown.length < n ? `${shown.length} of ${n}` : n} result${n === 1 ? '' : 's'}`;
+    list.append(...shown.map(item));
   }
 
   function open() {

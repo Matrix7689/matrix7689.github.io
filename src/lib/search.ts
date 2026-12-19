@@ -18,13 +18,15 @@ export const SYNONYMS: string[][] = [
   ['k8s', 'kubernetes'],
   ['ci cd', 'ci', 'continuous integration', 'continuous delivery'],
   ['distributed systems', 'distributed system'],
-  ['api', 'apis', 'rest', 'rest apis'],
+  ['api', 'apis', 'rest api', 'rest apis'],
   ['nlp', 'natural language processing'],
   ['db', 'database', 'databases'],
 ];
 
 const SNIPPET = 60;
 const MIN_TERM = 2;
+/** Typed words this long also match as word prefixes ("cach" → caching); shorter ones and synonyms match whole words. */
+const MIN_PREFIX = 3;
 
 /** Lowercase, no diacritics; only a-z 0-9 + # and in-word dots survive, as single-spaced words. */
 export function normalize(s: string): string {
@@ -44,8 +46,11 @@ const phrases = SYNONYMS.flat()
   .filter((a) => a.includes(' '))
   .sort((a, b) => b.length - a.length);
 
-/** Query → terms, each a list of alternatives. Known multi-word phrases stay whole. */
-function terms(query: string): string[][] {
+/** One query term: what was typed, its alternatives (synonyms included), and whether `typed` may match as a prefix. */
+type Term = { typed: string; alts: string[]; prefix: boolean };
+
+/** Query → terms. Known multi-word phrases stay whole. */
+function terms(query: string): Term[] {
   let q = ` ${normalize(query)} `;
   const found: string[] = [];
   for (const p of phrases) {
@@ -55,18 +60,20 @@ function terms(query: string): string[][] {
     }
   }
   const words = q.split(' ').filter((w) => w.length >= MIN_TERM);
-  return [...found, ...words].map((t) => groupOf.get(t) ?? [t]);
+  return [...found, ...words].map((t) => ({ typed: t, alts: groupOf.get(t) ?? [t], prefix: t.length >= MIN_PREFIX && !t.includes(' ') }));
 }
 
-/** Does any alternative start a word (or, for a phrase, a run of words) in the normalized field? */
-const hits = (field: string, alts: string[]) => alts.some((a) => ` ${field}`.includes(` ${a}`));
+/** Whole-word match for every alternative; the typed word may also start a longer word. */
+const hits = (field: string, t: Term) =>
+  t.alts.some((a) => ` ${field} `.includes(` ${a} `)) || (t.prefix && ` ${field}`.includes(` ${t.typed}`));
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-function snippet(text: string, alts: string[]): SearchHit['snippet'] {
-  for (const a of alts) {
+function snippet(text: string, t: Term): SearchHit['snippet'] {
+  const forms = [...t.alts.map((a) => ({ a, tail: '(?![\\p{L}\\p{N}])' })), ...(t.prefix ? [{ a: t.typed, tail: '[\\p{L}\\p{N}]*' }] : [])];
+  for (const { a, tail } of forms) {
     const pattern = a.split(' ').map(escape).join('[^\\p{L}\\p{N}]+');
-    const m = new RegExp(`(?<![\\p{L}\\p{N}])${pattern}[\\p{L}\\p{N}]*`, 'iu').exec(text);
+    const m = new RegExp(`(?<![\\p{L}\\p{N}])${pattern}${tail}`, 'iu').exec(text);
     if (!m) continue;
     const start = m.index;
     const end = start + m[0].length;
@@ -96,17 +103,17 @@ export function search(index: SearchEntry[], query: string, limit = 8): SearchHi
   for (const entry of index) {
     const p = prepared(entry);
     let score = 0;
-    let textAlts: string[] | null = null;
-    for (const alts of ts) {
-      const s = (hits(p.title, alts) ? 10 : 0) + (hits(p.tags, alts) ? 6 : 0) + (hits(p.text, alts) ? 1 : 0);
+    let textTerm: Term | null = null;
+    for (const t of ts) {
+      const s = (hits(p.title, t) ? 10 : 0) + (hits(p.tags, t) ? 6 : 0) + (hits(p.text, t) ? 1 : 0);
       if (s === 0) {
         score = 0;
         break;
       }
-      if (!textAlts && hits(p.text, alts)) textAlts = alts;
+      if (!textTerm && hits(p.text, t)) textTerm = t;
       score += s;
     }
-    if (score > 0) out.push({ entry, score, snippet: textAlts ? snippet(entry.text, textAlts) : null });
+    if (score > 0) out.push({ entry, score, snippet: textTerm ? snippet(entry.text, textTerm) : null });
   }
   return out.sort((a, b) => b.score - a.score).slice(0, limit);
 }
