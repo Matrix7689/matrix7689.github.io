@@ -31,6 +31,7 @@ const attr = (html, re) => {
 };
 const seen = { title: new Map(), description: new Map() };
 const indexable = [];
+const crumbPages = [];
 
 for (const path of pages.sort()) {
   if (EXCLUDED(path)) continue;
@@ -59,6 +60,33 @@ for (const path of pages.sort()) {
   else if (canonical.startsWith(SITE) && !canonical.endsWith('/')) fail(`canonical has no trailing slash: ${canonical}`);
   if (!ogImage || !/^https:\/\//.test(ogImage)) fail(`og:image is not absolute: ${ogImage}`);
   if (h1s !== 1) fail(`${h1s} <h1> elements (want 1)`);
+  if (!is404) crumbPages.push([path, html]);
+}
+
+// Breadcrumbs: every indexable page but home has one BreadcrumbList; it starts at home, ends at the page
+// itself, and every crumb is a built page.
+const pageUrls = new Set(indexable);
+let crumbsOk = 0;
+for (const [path, html] of crumbPages) {
+  const fail = (msg) => errors.push(`${path}: ${msg}`);
+  const self = `${SITE}/${path.replace(/index\.html$/, '')}`;
+  const lists = [...html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)]
+    .map((m) => JSON.parse(m[1]))
+    .filter((d) => d['@type'] === 'BreadcrumbList');
+  if (self === `${SITE}/`) {
+    if (lists.length) fail('the home page must not have a BreadcrumbList');
+    continue;
+  }
+  if (lists.length !== 1) { fail(`${lists.length} BreadcrumbList blocks (want 1)`); continue; }
+  const items = lists[0].itemListElement;
+  if (items[0]?.item !== `${SITE}/`) fail('breadcrumbs do not start at the home page');
+  if (items.at(-1)?.item !== self) fail(`breadcrumbs end at ${items.at(-1)?.item}, not this page`);
+  items.forEach((it, i) => {
+    if (it.position !== i + 1) fail(`breadcrumb ${i + 1} has position ${it.position}`);
+    if (!it.name) fail(`breadcrumb ${i + 1} has no name`);
+    if (!pageUrls.has(it.item)) fail(`breadcrumb ${it.item} is not a built page`);
+  });
+  crumbsOk++;
 }
 
 // Sitemap: exactly the indexable pages.
@@ -75,4 +103,4 @@ if (!existsSync(join(DIST, 'robots.txt'))) errors.push('robots.txt is missing');
 if (errors.length) {
   console.error(`SEO check: ${errors.length} problem(s)\n  ${errors.join('\n  ')}`);
   process.exitCode = 1;
-} else console.log(`SEO check: ${indexable.length + 1} pages ok (titles, descriptions, canonicals, og:image, one h1); sitemap lists all ${indexable.filter((url) => !NOT_IN_SITEMAP(url)).length} indexable pages outside /blog/tags/`);
+} else console.log(`SEO check: ${indexable.length + 1} pages ok (titles, descriptions, canonicals, og:image, one h1); sitemap lists all ${indexable.filter((url) => !NOT_IN_SITEMAP(url)).length} indexable pages outside /blog/tags/; ${crumbsOk} pages have valid breadcrumbs`);
