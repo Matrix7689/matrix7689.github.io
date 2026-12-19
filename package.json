@@ -30,7 +30,7 @@
     "media:frames": "node scripts/extract-frames.mjs",
     "og:default": "node scripts/og-default.mjs",
     "check:seo": "node scripts/check-seo.mjs",
-    "test": "node --test tests/"
+    "test": "node --test \"tests/*.test.*\""
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
