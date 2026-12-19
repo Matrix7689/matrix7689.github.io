@@ -158,8 +158,8 @@ const person = personJsonLd(Astro.site!);
       <CompactToggle id="compact-experience" label="experience" />
       <div class="stack-lg">
         {
-          roles.map(({ data: r }) => (
-            <ExperienceItem company={r.company} title={r.title} start={r.start} end={r.end} location={r.location} bullets={r.bullets} limit={r.homeBulletLimit} compact={r.compactBullets} />
+          roles.map(({ id, data: r }) => (
+            <ExperienceItem id={`exp-${id}`} company={r.company} title={r.title} start={r.start} end={r.end} location={r.location} bullets={r.bullets} limit={r.homeBulletLimit} compact={r.compactBullets} />
           ))
         }
       </div>
@@ -171,8 +171,8 @@ const person = personJsonLd(Astro.site!);
       <SectionHeader number="04" title="~/education" id="education" />
       <div class="stack-lg">
         {
-          ABOUT.education.map((e) => (
-            <ExperienceItem company={e.school} title={e.degree} start={e.start} end={e.end} location={e.location} bullets={[coursework(e.coursework)]} />
+          ABOUT.education.map((e, i) => (
+            <ExperienceItem id={`edu-${i + 1}`} company={e.school} title={e.degree} start={e.start} end={e.end} location={e.location} bullets={[coursework(e.coursework)]} />
           ))
         }
       </div>

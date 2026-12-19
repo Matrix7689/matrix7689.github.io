@@ -9,6 +9,7 @@ import SectionLogos from '../components/SectionLogos.astro';
 import { ABOUT, fillYears } from '../data/pages';
 import { inlineMarkdown } from '../lib/inline';
 import { personJsonLd } from '../lib/person';
+import { anchorId } from '../lib/anchor';
 
 const story = ABOUT.story.map((s) => ({ ...s, paragraphs: s.paragraphs.map(fillYears) }));
 
@@ -22,7 +23,7 @@ const HEADSHOT_SIZES = '(min-width: 64rem) 13rem, 12rem';
       <h1>~/about</h1>
       {
         story.map((s) => (
-          <section class="part" aria-label={s.heading ?? 'Introduction'}>
+          <section class="part" id={s.heading ? anchorId(s.heading) : 'intro'} aria-label={s.heading ?? 'Introduction'}>
             {s.heading && (
               <h2 class="part__head">
                 <span>{s.heading}</span>

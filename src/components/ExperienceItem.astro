@@ -17,16 +17,18 @@ interface Props {
   bullets: string[];
   limit?: number | undefined;
   compact?: number[] | undefined;
+  /** Anchor for site search results (src/pages/search.json.ts). */
+  id?: string | undefined;
 }
 
-const { company, title, start, end, location, bullets, limit, compact } = Astro.props;
+const { company, title, start, end, location, bullets, limit, compact, id } = Astro.props;
 const shown = limit ? bullets.slice(0, limit) : bullets;
 const isExtra = (i: number) => compact !== undefined && !compact.includes(i + 1);
 // A list left with nothing to show in compact mode is extra too, so it collapses with its bullets.
 const allExtra = shown.every((_, i) => isExtra(i));
 ---
 
-<article class="role">
+<article class="role" id={id}>
   <header class="role__head">
     <h3>{title}</h3>
     <p class="role__company"><Badge label={company} /></p>
