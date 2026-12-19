@@ -8,7 +8,7 @@
     { "route": "/blog/*/", "initialKB": 60, "totalKB": 400 },
     { "route": "/projects/", "initialKB": 50, "totalKB": 200 },
     { "route": "/projects/level-design/", "initialKB": 60, "totalKB": 450 },
-    { "route": "/projects/level-design/*/", "initialKB": 120, "totalKB": 1200, "jsKB": 4, "$comment": "slideshow (D9d) + nav search (D9e), both approved; the search file is cached across pages" },
+    { "route": "/projects/level-design/*/", "initialKB": 120, "totalKB": 1200, "jsKB": 4, "$comment": "slideshow (D9d) + nav search (D9e); 4 KB approved by Jay, Dec 18, 2026" },
     { "route": "/projects/*/", "initialKB": 80, "totalKB": 600 },
     { "route": "/about/", "initialKB": 40, "totalKB": 100 },
     { "route": "/404", "initialKB": 30, "totalKB": 30 },
