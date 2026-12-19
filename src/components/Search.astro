@@ -1,0 +1,309 @@
+---
+// Nav site search (docs/superpowers/specs/2026-12-18-site-search-design.md). A button in the bar opens a panel under
+// the header; /search.json loads on first open, and lib/search.ts matches as you type. Results are plain links
+// (/path/#anchor): a same-page result scrolls in place, and base.css highlights the :target section.
+// Needs JS: hidden by a <noscript> style in Base when JS is off. Keys: / opens, Esc closes, arrows + Enter pick.
+---
+
+<button type="button" class="search-toggle" id="search-toggle" aria-expanded="false" aria-controls="search-panel" aria-keyshortcuts="/">
+  <span class="key" aria-hidden="true">[/]</span><span class="label">search</span>
+</button>
+<div class="search-panel" id="search-panel" role="search" hidden>
+  <div class="container panel">
+    <label class="field">
+      <span class="prompt" aria-hidden="true">&gt;</span>
+      <input
+        type="search"
+        id="search-input"
+        placeholder="search skills, e.g. typescript, distributed systems"
+        aria-label="Search the site"
+        aria-controls="search-results"
+        autocomplete="off"
+        spellcheck="false"
+      />
+    </label>
+    <p class="status" id="search-status" role="status"></p>
+    <ul class="results" id="search-results" aria-label="Search results"></ul>
+  </div>
+</div>
+
+<script>
+  import { search, type SearchEntry, type SearchHit } from '../lib/search';
+
+  const toggle = document.getElementById('search-toggle') as HTMLButtonElement;
+  const panel = document.getElementById('search-panel') as HTMLDivElement;
+  const input = document.getElementById('search-input') as HTMLInputElement;
+  const status = document.getElementById('search-status') as HTMLParagraphElement;
+  const list = document.getElementById('search-results') as HTMLUListElement;
+
+  let index: SearchEntry[] | null = null;
+  let failed = false;
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls: string, text = '') => {
+    const e = document.createElement(tag);
+    e.className = cls;
+    e.textContent = text;
+    return e;
+  };
+
+  function load() {
+    if (index || failed) return;
+    fetch('/search.json')
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((data: SearchEntry[]) => {
+        index = data;
+        render();
+      })
+      .catch(() => {
+        failed = true;
+        render();
+      });
+  }
+
+  function item(hit: SearchHit) {
+    const li = el('li', 'result');
+    const a = el('a', 'result__link');
+    a.href = hit.entry.url;
+    a.append(el('span', 'result__where', hit.entry.section), el('span', 'result__title', hit.entry.title));
+    if (hit.snippet) {
+      const p = el('span', 'result__snippet', hit.snippet.before);
+      p.append(el('mark', '', hit.snippet.match), hit.snippet.after);
+      a.append(p);
+    }
+    li.append(a);
+    return li;
+  }
+
+  function render() {
+    const q = input.value.trim();
+    list.replaceChildren();
+    if (failed) return void (status.textContent = 'search unavailable offline');
+    if (q.length < 2) return void (status.textContent = '');
+    if (!index) return void (status.textContent = 'loading…');
+    const hits = search(index, q);
+    status.textContent = hits.length ? `${hits.length} result${hits.length === 1 ? '' : 's'}` : 'no matches';
+    list.append(...hits.map(item));
+  }
+
+  function open() {
+    panel.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    input.focus();
+    input.select();
+    load();
+  }
+
+  function close(refocus = false) {
+    if (panel.hidden) return;
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    if (refocus) toggle.focus();
+  }
+
+  toggle.addEventListener('click', () => (panel.hidden ? open() : close()));
+  input.addEventListener('input', render);
+  // Arrows move focus between the input and the result links; Enter in the input follows the first result.
+  panel.addEventListener('keydown', (e) => {
+    const links = [...list.querySelectorAll('a')];
+    const i = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (e.key === 'ArrowDown' && links.length) {
+      e.preventDefault();
+      links[Math.min(i + 1, links.length - 1)]?.focus();
+    } else if (e.key === 'ArrowUp' && i >= 0) {
+      e.preventDefault();
+      (i === 0 ? input : links[i - 1])?.focus();
+    } else if (e.key === 'Enter' && e.target === input && links[0]) {
+      e.preventDefault();
+      links[0].click();
+    }
+  });
+  // Following a result: a same-page link only changes the hash, so close the panel ourselves.
+  list.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) close();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !panel.hidden) return close(true);
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target as HTMLElement;
+    if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    e.preventDefault();
+    open();
+  });
+  // A result inside a compacted section (CompactToggle) may match a hidden bullet: switch compact off for that
+  // section, then re-align, since the roles above the target grow too. Runs on arrival from another page as well.
+  function reveal() {
+    const target = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    for (let a: Element | null = target; a; a = a.parentElement) {
+      for (let s = a.previousElementSibling; s; s = s.previousElementSibling) {
+        if (s instanceof HTMLInputElement && s.matches('.compact-input:checked')) {
+          s.checked = false;
+          target!.scrollIntoView();
+          return;
+        }
+      }
+    }
+  }
+  reveal();
+  window.addEventListener('hashchange', reveal);
+  document.addEventListener('click', (e) => {
+    const t = e.target as Node;
+    if (!panel.hidden && !panel.contains(t) && !toggle.contains(t)) close();
+  });
+</script>
+
+<style>
+  .search-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    min-width: var(--tap);
+    justify-content: center;
+    padding-inline: var(--space-3);
+    border: var(--hairline) solid var(--border);
+    font-size: var(--fs-ui);
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-wide);
+    color: var(--muted);
+  }
+
+  .search-toggle:hover,
+  .search-toggle[aria-expanded='true'] {
+    border-color: var(--fg);
+    color: var(--fg);
+  }
+
+  /* Phones: just [/], labelled for screen readers by the hidden text. */
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .search-panel {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: var(--bg);
+    border-bottom: var(--hairline) solid var(--border);
+  }
+
+  .panel {
+    padding-block: var(--space-4);
+  }
+
+  .field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    border: var(--hairline) solid var(--fg);
+    padding-inline: var(--space-3);
+  }
+
+  .prompt {
+    color: var(--muted);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--tap);
+    border: 0;
+    background: transparent;
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--fs-body);
+  }
+
+  input:focus-visible {
+    outline: none;
+  }
+
+  .field:focus-within {
+    outline: var(--ring-width) solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  input::placeholder {
+    color: var(--muted);
+  }
+
+  input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .status {
+    margin-top: var(--space-2);
+    font-size: var(--fs-ui);
+    color: var(--muted);
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  .results {
+    list-style: none;
+    padding: 0;
+    margin-top: var(--space-2);
+    max-height: min(60vh, 28rem);
+    overflow-y: auto;
+  }
+
+  .results :global(.result + .result) {
+    border-top: var(--hairline) solid var(--border);
+  }
+
+  .results :global(.result__link) {
+    display: grid;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    text-decoration: none;
+  }
+
+  .results :global(.result__link:hover),
+  .results :global(.result__link:focus-visible) {
+    background: var(--panel);
+  }
+
+  .results :global(.result__where) {
+    font-size: var(--fs-ui);
+    color: var(--muted);
+  }
+
+  .results :global(.result__title) {
+    font-weight: 700;
+  }
+
+  .results :global(.result__snippet) {
+    font-size: var(--fs-ui);
+    color: var(--muted);
+  }
+
+  .results :global(mark) {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  @media (min-width: 64rem) {
+    .label {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .search-toggle {
+      transition:
+        color var(--duration),
+        border-color var(--duration);
+    }
+  }
+</style>

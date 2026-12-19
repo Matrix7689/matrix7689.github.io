@@ -28,6 +28,8 @@
 }
 
 html {
+  /* In-page jumps (rail, search results) land below the sticky header. */
+  scroll-padding-top: 4.5rem;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scrollbar-width: thin;
@@ -184,6 +186,24 @@ a:focus-visible {
 :focus-visible {
   outline: var(--ring-width) solid var(--ring);
   outline-offset: 2px;
+}
+
+/* A section reached by an in-page link (search result, rail) is outlined, then the outline fades. */
+:target:not(body, main) {
+  outline: var(--ring-width) solid var(--ring);
+  outline-offset: var(--space-2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :target:not(body, main) {
+    animation: target-fade 2.4s ease-in forwards;
+  }
+}
+
+@keyframes target-fade {
+  to {
+    outline-color: transparent;
+  }
 }
 
 /* Layout helpers */

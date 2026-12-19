@@ -28,7 +28,7 @@ Recruiters type a technical term ("AI", "machine learning", "distributed systems
 ## Decided
 - Placement: in the nav on every page (Jay).
 - No JEV (Jay).
-- The script is added to the approved client-JS list in `CLAUDE.md` and `SPEC.md`. The home page JS budget rises from 1 KB to 3 KB and the global per-page cap from 2 KB to 3 KB (gzip).
+- The script is added to the approved client-JS list in `CLAUDE.md` and `SPEC.md`. The home page JS budget rises from 1 KB to 3 KB and the global per-page cap from 2 KB to 3 KB (gzip). Map detail pages get 4 KB, since they also carry the slideshow (build-time ruling).
 - The index is a first-party static file (`/search.json`), fetched on first open.
 
 ## Left to the builder

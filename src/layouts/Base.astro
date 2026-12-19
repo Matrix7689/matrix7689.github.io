@@ -42,7 +42,7 @@ const canonicalHref = canonical === null ? null : (canonical ?? new URL(Astro.ur
         if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
       } catch (e) {}
     </script>
-    <noscript><style>.theme-toggle{display:none}</style></noscript>
+    <noscript><style>.theme-toggle,.search-toggle{display:none}</style></noscript>
     <slot name="head" />
   </head>
   <!-- id="top": the footer's back-to-top target. It can't be the sticky header, which is always

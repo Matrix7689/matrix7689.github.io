@@ -37,7 +37,7 @@ Replace the 2020 Bootstrap/jQuery portfolio at https://matrix7689.github.io/ wit
 |---|---|
 | Home page transferred (gzip, HTML+CSS+JS+eager images, **excluding fonts**) | **< 50 KB** |
 | Lighthouse **mobile**: Performance, Accessibility, Best Practices, SEO | **≥ 95 each**, on every audited URL (median of 3 runs) |
-| Client JS per page (gzip) | ≤ 2 KB, and only theme toggle and copy button |
+| Client JS per page (gzip) | ≤ 3 KB, and only the D9 scripts (≤ 2 KB before the nav search, Dec 18, 2026) |
 | Third-party requests | **0** (no Google Fonts, CDNs, kits or trackers) |
 | Thumbnails | 400–600 px wide, **≤ 30 KB** each |
 | Largest file in `dist/` | ≤ 500 KB (allowlist: `Jay_Parekh_Resume.pdf`) |
@@ -111,7 +111,7 @@ matrix7689.github.io/
 | D6 | **Canonical rule:** `canonical = post.canonicalUrl ?? (SITE.preferMediumCanonical && post.mediumUrl) ?? selfUrl`. `preferMediumCanonical` defaulted to `true` in `site.config.ts`; **Jay set it to `false` on Dec 16, 2026 (Stage 9 checkpoint): this site is the canonical for every post.** Flip it site-wide there, or per post with `canonicalUrl`. |
 | D7 | **Blog filtering without JS:** the filter row links to static tag pages `/blog/tags/<tag>/`. |
 | D8 | **Mobile nav without JS:** `<details><summary>` disclosure. |
-| D9 | **Allowed JS (4 islands, inline, ≤ 2 KB gzip total):** (a) theme init in `<head>` plus the toggle handler, with `localStorage` wrapped in try/catch; (b) copy-to-clipboard button for code and command blocks, as progressive enhancement; (c) the nav page-load stat (`LoadTime.astro`, added by Jay at the Stage 5 checkpoint): reads the Navigation Timing entry after `load`, shows the load time in ms and the start/end Unix timestamps on hover/focus; hidden without JS; (d) the map-page screenshot slideshow (`Gallery.astro`, added by Jay at the Stage 7 checkpoint): one slide at a time with previous / play-pause / next, a counter, arrow keys and a 0.5–5 s duration slider (default 3 s), crossfading between slides (off under reduced motion); autoplay unless `prefers-reduced-motion: reduce`, held while hovered or focused; without JS the screenshots stay a stacked list. Nothing else. |
+| D9 | **Allowed JS (4 islands, inline, ≤ 2 KB gzip total):** (a) theme init in `<head>` plus the toggle handler, with `localStorage` wrapped in try/catch; (b) copy-to-clipboard button for code and command blocks, as progressive enhancement; (c) the nav page-load stat (`LoadTime.astro`, added by Jay at the Stage 5 checkpoint): reads the Navigation Timing entry after `load`, shows the load time in ms and the start/end Unix timestamps on hover/focus; hidden without JS; (d) the map-page screenshot slideshow (`Gallery.astro`, added by Jay at the Stage 7 checkpoint): one slide at a time with previous / play-pause / next, a counter, arrow keys and a 0.5–5 s duration slider (default 3 s), crossfading between slides (off under reduced motion); autoplay unless `prefers-reduced-motion: reduce`, held while hovered or focused; without JS the screenshots stay a stacked list; (e) the nav site search (`Search.astro`, added by Jay on Dec 18, 2026; design in `docs/superpowers/specs/2026-12-18-site-search-design.md`): a bundled module script, with the `/search.json` index fetched on first open; hidden without JS. With (e) the cap is ≤ 3 KB gzip per page. Nothing else. |
 | D10 | **GIF demos** (`halma.gif` 2.9 MB, `bfs.gif` 0.8 MB): convert once to MP4 (H.264) + WebM with `ffmpeg-static`, ≤ 400 KB each, committed to `public/media/`. Rendered as `<video controls preload="none" playsinline poster=…>` with no autoplay. The poster is the first frame through the image pipeline. GIFs never ship. |
 | D11 | **Old URLs:** `/Jay_Parekh_Resume.pdf` is kept at the same path. `/works-2.html` becomes a static redirect stub (meta refresh + canonical + link) to `/projects/level-design/`. Old `/images/...` URLs and `/Matrix_Completed_Games.txt` are allowed to 404. |
 | D12 | **OG image:** one static default `public/og/default.png` (1200×630, ≤ 60 KB) for all pages in v1. Per-post generated OG images go to the backlog. |
@@ -781,7 +781,7 @@ All components are `.astro`, render static HTML, use tokens only (no hard-coded 
 | `/about/` | ≤ 40 KB | ≤ 100 KB |
 | `/404` | ≤ 30 KB | ≤ 30 KB |
 
-Global: CSS ≤ 12 KB gzip · JS ≤ 2 KB gzip per page · fonts ≤ 60 KB total, ≤ 2 files, 1 preload · thumb ≤ 30 KB · detail ≤ 150 KB · large ≤ 450 KB · any `dist` file ≤ 500 KB (allowlist: resume PDF) · 0 third-party requests · 0 raw originals.
+Global: CSS ≤ 12 KB gzip · JS ≤ 3 KB gzip per page (2 KB before the nav search, Dec 18, 2026) · fonts ≤ 60 KB total, ≤ 2 files, 1 preload · thumb ≤ 30 KB · detail ≤ 150 KB · large ≤ 450 KB · any `dist` file ≤ 500 KB (allowlist: resume PDF) · 0 third-party requests · 0 raw originals.
 
 Lighthouse (`lighthouserc.json`, mobile preset, 3 runs, median): Performance, Accessibility, Best Practices and SEO ≥ 0.95 on `/`, `/blog/`, `/projects/`, `/projects/halma-ai/`, `/projects/level-design/`, `/projects/level-design/awp-lego-asia/`, `/projects/level-design/lcz-ctf-galaxy/` (both platforms), `/projects/level-design/aim-lego-ak/` (Steam only), `/about/`, `/404.html`, one imported Medium post, plus one fixture post in the fixture build. Assertions: CLS ≤ 0.02, TBT ≤ 50 ms, LCP ≤ 2.0 s on `/`.
 
@@ -881,4 +881,4 @@ See §1.5. Generated or ignored: `dist/`, `.astro/`, `node_modules/`, `.lighthou
 | `npm run build:fixtures` | Build including draft fixtures (`cross-env INCLUDE_FIXTURES=1 SHOW_DRAFTS=1 astro build`); works in PowerShell and bash |
 
 ## Appendix D — Backlog (not in v1)
-**Compact home page with "view more" toggles** (Jay, Stage 4 checkpoint: like a spoiler; native `<details>` keeps it JS-free; experience and education already have a CSS-only compact switch since Stage 5) · Per-post generated OG images (satori, build-time) · automated Medium importer · search (Pagefind, lazy-loaded) · custom domain · `docs/DesignSpec.md` §2.2/§3.2 token refinements · pixel display font.
+**Compact home page with "view more" toggles** (Jay, Stage 4 checkpoint: like a spoiler; native `<details>` keeps it JS-free; experience and education already have a CSS-only compact switch since Stage 5) · Per-post generated OG images (satori, build-time) · automated Medium importer · custom domain · `docs/DesignSpec.md` §2.2/§3.2 token refinements · pixel display font.
