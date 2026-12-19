@@ -11,7 +11,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "verify": "astro check && astro build && npm run check:budgets && npm run check:originals && npm run check:html && npm run check:links",
+    "verify": "astro check && astro build && npm test && npm run check:budgets && npm run check:originals && npm run check:html && npm run check:links",
     "build:fixtures": "cross-env INCLUDE_FIXTURES=1 SHOW_DRAFTS=1 astro build",
     "check:budgets": "node scripts/check-budgets.mjs",
     "check:originals": "node scripts/check-originals.mjs",
@@ -29,7 +29,8 @@
     "import:levels": "node scripts/import-levels.mjs",
     "media:frames": "node scripts/extract-frames.mjs",
     "og:default": "node scripts/og-default.mjs",
-    "check:seo": "node scripts/check-seo.mjs"
+    "check:seo": "node scripts/check-seo.mjs",
+    "test": "node --test tests/"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
