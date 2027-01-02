@@ -35,13 +35,18 @@ const items = await Promise.all(images.map(async (image) => ({ ...image, large: 
     gap: var(--space-6);
   }
 
+  /* Shrinks to the image, so the label sits under a narrow phone shot rather than at the column's edge. */
   .shot {
     display: grid;
+    justify-self: start;
     gap: var(--space-2);
     text-decoration: none;
   }
 
+  /* Tall phone screenshots are capped at 40rem high (about 290 px wide) instead of filling the column. */
   .shot :global(img) {
+    width: auto;
+    max-height: 40rem;
     border: var(--hairline) solid var(--border);
   }
 

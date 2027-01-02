@@ -184,15 +184,18 @@ const pageTitle = `${title} · Jay Parekh`;
     list-style: none;
   }
 
+  /* The marker sits in the left padding, not a grid column, so inline code and links in an item stay in the
+     text flow (a grid made each of them a cell of its own). */
   .project__body :global(li) {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: var(--space-3);
+    position: relative;
+    padding-left: calc(3ch + var(--space-3));
   }
 
   /* [*] bullets (DesignSpec §2.1), as on the home page roles. */
   .project__body :global(li)::before {
     content: '[*]' / '';
+    position: absolute;
+    left: 0;
     color: var(--muted);
   }
 
