@@ -76,7 +76,7 @@ const coursework = (list: string[]) => `Coursework included ${courses.format(lis
 const person = personJsonLd(Astro.site!);
 ---
 
-<Base title="Jay Parekh · Software Engineer" description="Jay Parekh, software engineer on Amazon's Shopping Cart team in Seattle. Experience, projects, blog posts on software engineering and a map design archive." current="home" jsonLd={[person]} subnav={{ sections: sections.filter((s) => s.id !== 'top') }}>
+<Base title="Jay Parekh · Software Engineer" description="Jay Parekh, software engineer on Amazon's Shopping Cart team in Seattle. Experience, projects, blog posts on software engineering and a map design archive." current="home" jsonLd={[person]} subnav={{ sections: sections.filter((s) => s.id !== 'top').map(({ id }) => ({ id, name: id })) }}>
   {/* Career timeline bar positions (lib/timeline.ts); inline style attributes are not allowed. */}
   <Fragment slot="head"><style is:inline set:html={timeline.css} /></Fragment>
   <SectionRail sections={sections} />

@@ -11,7 +11,7 @@ export interface SubNavLink {
 }
 
 export interface Props {
-  /** Links to this page's sections, in page order. Replaces the path. */
+  /** Links to this page's sections, in page order; shown as "#name" (in-page anchors, unlike the main nav). Replaces the path. */
   sections?: { id: string; name: string }[] | undefined;
   prev?: SubNavLink | undefined;
   next?: SubNavLink | undefined;
@@ -34,7 +34,9 @@ const path = pathSegments(Astro.url.pathname);
           <ul role="list">
             {sections.map((s) => (
               <li>
-                <a href={`#${s.id}`}>{s.name}</a>
+                <a href={`#${s.id}`}>
+                  <span class="hash" aria-hidden="true">#</span>{s.name}
+                </a>
               </li>
             ))}
           </ul>
@@ -126,6 +128,7 @@ const path = pathSegments(Astro.url.pathname);
   .path li {
     display: flex;
     flex: none;
+    align-items: center;
   }
 
   .path a {
@@ -150,6 +153,11 @@ const path = pathSegments(Astro.url.pathname);
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  /* The muted "#" marks a jump within this page, so "#blog" doesn't read as the main nav's BLOG. */
+  .hash {
+    color: var(--muted);
   }
 
   .sep {
