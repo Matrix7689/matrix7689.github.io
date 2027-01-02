@@ -1,6 +1,7 @@
 ---
 // Project detail page (SPEC Stage 6 task 2, §4.5): title, summary, SpecTable of facts, body (facts from
-// the content file only), media (demo Video or the cover at the detail preset), links, prev/next by order.
+// the content file only), media (demo Video or the cover at the detail preset), links, prev/next by order
+// (at the top of the page).
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import SpecTable from '../../components/SpecTable.astro';
@@ -51,6 +52,8 @@ const pageTitle = `${title} · Jay Parekh`;
 
 <Base title={pageTitle} description={summary} current="projects">
   <article class="container project">
+    <!-- Previous / next project above the title (Jay, Jan 1, 2027). -->
+    <PrevNext prev={link(prev)} next={link(next)} label="More projects" prevLabel="← previous project" nextLabel="next project →" />
     <header class="project__head">
       <p class="back"><a href="/projects/">← all projects</a></p>
       <h1>{title}</h1>
@@ -120,7 +123,6 @@ const pageTitle = `${title} · Jay Parekh`;
       </aside>
     </div>
 
-    <PrevNext prev={link(prev)} next={link(next)} label="More projects" prevLabel="← previous project" nextLabel="next project →" />
   </article>
 </Base>
 
