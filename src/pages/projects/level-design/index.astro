@@ -37,6 +37,7 @@ const groups = GAMES.map((game) => ({ game, maps: rest.filter((m) => m.data.game
   title="Level design archive · Jay Parekh"
   description={`An archive of the ${sum.maps} custom multiplayer maps Jay Parekh designed for Counter-Strike before software engineering.`}
   current="projects"
+  subnav={{ sections: [{ id: 'featured', name: `${featured.length} featured maps` }, { id: 'more', name: `${rest.length} more maps` }] }}
 >
   <div class="container archive">
     <header class="archive__head">

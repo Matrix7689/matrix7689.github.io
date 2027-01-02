@@ -27,9 +27,18 @@
   margin: 0;
 }
 
+/* Height of the sticky header: the main row, plus the secondary bar (SubNav) on pages that have one. */
+:root {
+  --sticky-top: 3.5rem;
+}
+
+:root:has(.subnav) {
+  --sticky-top: 5.75rem;
+}
+
 html {
   /* In-page jumps (rail, search results) land below the sticky header. */
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: calc(var(--sticky-top) + 1rem);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scrollbar-width: thin;

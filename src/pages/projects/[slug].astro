@@ -1,7 +1,6 @@
 ---
 // Project detail page (SPEC Stage 6 task 2, §4.5): title, summary, SpecTable of facts, body (facts from
-// the content file only), media (demo Video or the cover at the detail preset), links, prev/next by order
-// (at the top of the page).
+// the content file only), media (demo Video or the cover at the detail preset), links, prev/next by order.
 import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import SpecTable from '../../components/SpecTable.astro';
@@ -50,10 +49,8 @@ const link = (p: CollectionEntry<'projects'> | undefined) => p && { title: p.dat
 const pageTitle = `${title} · Jay Parekh`;
 ---
 
-<Base title={pageTitle} description={summary} current="projects">
+<Base title={pageTitle} description={summary} current="projects" subnav={{ prev: link(prev), next: link(next), kind: 'project' }}>
   <article class="container project">
-    <!-- Previous / next project above the title (Jay, Jan 1, 2027). -->
-    <PrevNext prev={link(prev)} next={link(next)} label="More projects" prevLabel="← previous project" nextLabel="next project →" />
     <header class="project__head">
       <p class="back"><a href="/projects/">← all projects</a></p>
       <h1>{title}</h1>
@@ -123,6 +120,7 @@ const pageTitle = `${title} · Jay Parekh`;
       </aside>
     </div>
 
+    <PrevNext prev={link(prev)} next={link(next)} label="More projects" prevLabel="← previous project" nextLabel="next project →" />
   </article>
 </Base>
 
@@ -178,7 +176,7 @@ const pageTitle = `${title} · Jay Parekh`;
     .project__facts {
       order: 0;
       position: sticky;
-      top: calc(3.5rem + var(--space-6));
+      top: calc(var(--sticky-top) + var(--space-6));
     }
   }
 

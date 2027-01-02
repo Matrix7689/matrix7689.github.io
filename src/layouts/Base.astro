@@ -6,6 +6,7 @@ import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import Seo from '../components/Seo.astro';
 import type { NavId } from '../site.config';
+import type { Props as SubNavProps } from '../components/SubNav.astro';
 import { breadcrumbTrail, breadcrumbJsonLd } from '../lib/breadcrumbs';
 
 interface Props {
@@ -21,13 +22,17 @@ interface Props {
   modified?: string | undefined;
   /** Schema.org JSON-LD objects (SPEC Stage 9 task 2). */
   jsonLd?: object[];
+  /** The secondary bar (SubNav): sections or prev/next. Indexable pages get at least the path; false = none. */
+  subnav?: SubNavProps | false;
 }
 
-const { title, description, current, noindex = false, canonical, type, published, modified, jsonLd } = Astro.props;
+const { title, description, current, noindex = false, canonical, type, published, modified, jsonLd, subnav } = Astro.props;
 const canonicalHref = canonical === null ? null : (canonical ?? new URL(Astro.url.pathname, Astro.site).href);
 // BreadcrumbList for every indexable page but home (Google shows it in place of the bare URL).
 const trail = noindex || canonicalHref === null ? [] : breadcrumbTrail(Astro.url.pathname, title);
 const allJsonLd = trail.length ? [...(jsonLd ?? []), breadcrumbJsonLd(trail, Astro.site!)] : jsonLd;
+// No bar on the 404 page (no canonical) or noindex pages (the styleguide).
+const subnavProps = subnav === false || noindex || canonicalHref === null ? undefined : (subnav ?? {});
 ---
 
 <!doctype html>
@@ -53,7 +58,7 @@ const allJsonLd = trail.length ? [...(jsonLd ?? []), breadcrumbJsonLd(trail, Ast
        on screen, so jumping to it never scrolls. -->
   <body id="top">
     <a class="skip-link" href="#main">Skip to content</a>
-    <Nav current={current} />
+    <Nav current={current} subnav={subnavProps} />
     <main id="main" tabindex="-1">
       <slot />
     </main>

@@ -3,13 +3,16 @@
 import ThemeToggle from './ThemeToggle.astro';
 import Search from './Search.astro';
 import LoadTime from './LoadTime.astro';
+import SubNav, { type Props as SubNavProps } from './SubNav.astro';
 import { NAV, SITE, type NavId } from '../site.config';
 
 interface Props {
   current?: NavId | undefined;
+  /** Renders the secondary bar under the main row, inside the same sticky header. */
+  subnav?: SubNavProps | undefined;
 }
 
-const { current } = Astro.props;
+const { current, subnav } = Astro.props;
 const items = NAV.map((item, i) => ({ ...item, n: String(i).padStart(2, '0') }));
 ---
 
@@ -54,6 +57,7 @@ const items = NAV.map((item, i) => ({ ...item, n: String(i).padStart(2, '0') }))
     <Search />
     <ThemeToggle />
   </div>
+  {subnav && <SubNav {...subnav} />}
 </header>
 
 <style>

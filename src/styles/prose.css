@@ -30,7 +30,7 @@
 
 /* Anchor targets clear the sticky header. */
 .post-body :is(h2, h3) {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: calc(var(--sticky-top) + 1.5rem);
 }
 
 .post-body a {

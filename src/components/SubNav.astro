@@ -1,0 +1,217 @@
+---
+// Secondary bar under the main nav (Jay, Jan 1, 2027; docs/superpowers/specs/2027-01-01-subnav-design.md).
+// Rendered inside the sticky header, so both stick as one block. Top-level pages list their sections; other
+// pages show the URL as a clickable terminal path (the visible twin of the BreadcrumbList data), with
+// previous/next on the right when there are any. No JS.
+import { pathSegments } from '../lib/breadcrumbs';
+
+export interface SubNavLink {
+  title: string;
+  href: string;
+}
+
+export interface Props {
+  /** Links to this page's sections, in page order. Replaces the path. */
+  sections?: { id: string; name: string }[] | undefined;
+  prev?: SubNavLink | undefined;
+  next?: SubNavLink | undefined;
+  /** What prev/next are, for the accessible names and the landmark: "project", "map", "post". */
+  kind?: string;
+  /** The words shown for prev/next on phones, where titles don't fit. */
+  prevShort?: string;
+  nextShort?: string;
+}
+
+const { sections, prev, next, kind = 'page', prevShort = 'prev', nextShort = 'next' } = Astro.props;
+const path = pathSegments(Astro.url.pathname);
+---
+
+<div class="subnav">
+  <div class="container subnav__bar">
+    {
+      sections ? (
+        <nav class="sections" aria-label="Sections">
+          <ul role="list">
+            {sections.map((s) => (
+              <li>
+                <a href={`#${s.id}`}>{s.name}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : (
+        <nav class="path" aria-label="Breadcrumb">
+          <ol role="list">
+            {path.map((seg, i) => (
+              <li>
+                {i > 0 && <span class="sep" aria-hidden="true">/</span>}
+                {seg.href ? (
+                  <a href={seg.href} aria-current={seg.current ? 'page' : undefined}>
+                    {seg.text}
+                  </a>
+                ) : (
+                  <span>{seg.text}</span>
+                )}
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )
+    }
+    {
+      (prev || next) && (
+        <nav class="pn" aria-label={`Previous and next ${kind}`}>
+          {prev && (
+            <a href={prev.href} rel="prev">
+              <span aria-hidden="true">←</span> <span class="visually-hidden">Previous {kind}:</span>
+              <span class="pn__t">{prev.title}</span>
+              <span class="pn__short" aria-hidden="true">{prevShort}</span>
+            </a>
+          )}
+          {next && (
+            <a href={next.href} rel="next">
+              <span class="visually-hidden">Next {kind}:</span>
+              <span class="pn__t">{next.title}</span>
+              <span class="pn__short" aria-hidden="true">{nextShort}</span> <span aria-hidden="true">→</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .subnav {
+    border-top: var(--hairline) solid var(--border);
+    font-size: var(--fs-ui);
+  }
+
+  .subnav__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    min-height: 2.25rem;
+  }
+
+  a {
+    color: var(--muted);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  a:hover,
+  a:focus-visible,
+  a[aria-current='page'] {
+    color: var(--fg);
+  }
+
+  a:hover {
+    text-decoration-line: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* The path keeps its start ("~/projects/") and cuts the end short when it doesn't fit. */
+  .path {
+    min-width: 0;
+  }
+
+  .path ol {
+    display: flex;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .path li {
+    display: flex;
+    flex: none;
+  }
+
+  .path a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+  }
+
+  /* "~" is one character wide: padding widens its tap target to 24 px+, the negative margin keeps it in place. */
+  .path li:first-child a {
+    padding-inline: 0.5rem;
+    margin-inline: -0.5rem;
+  }
+
+  /* Only the last segment shrinks; its "/" and the segments before it keep their width. */
+  .path li:last-child {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .path li:last-child a {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sep {
+    flex: none;
+    color: var(--muted);
+  }
+
+  /* Section links scroll sideways on narrow screens (a plain overflow row; nothing moves by itself). */
+  .sections {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .sections ul {
+    display: flex;
+    gap: var(--space-4);
+  }
+
+  .sections a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+  }
+
+  .pn {
+    display: flex;
+    flex: none;
+    gap: var(--space-6);
+  }
+
+  .pn a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 2.25rem;
+  }
+
+  .pn__t {
+    max-width: 14rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pn__short {
+    display: none;
+  }
+
+  /* Phones: titles give way to "prev" / "next". The title stays in the link's accessible name (visually
+     hidden, not display: none); the short word is hidden from assistive tech instead. */
+  @media (max-width: 47.99rem) {
+    .pn__t {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .pn__short {
+      display: inline;
+    }
+  }
+</style>

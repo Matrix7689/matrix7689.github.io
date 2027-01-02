@@ -67,7 +67,7 @@ const breakdown =
 const link = (m: CollectionEntry<'levels'> | undefined) => m && { title: m.data.title, href: `/projects/level-design/${m.id}/` };
 ---
 
-<Base title={`${title} · Level design · Jay Parekh`} description={`${title}: a ${game} map by Jay Parekh, ${unreleased ? "unreleased, dated" : "released"} ${isoDay(released)}, with ${gallery.length} screenshots.`} current="projects">
+<Base title={`${title} · Level design · Jay Parekh`} description={`${title}: a ${game} map by Jay Parekh, ${unreleased ? "unreleased, dated" : "released"} ${isoDay(released)}, with ${gallery.length} screenshots.`} current="projects" subnav={{ prev: link(prev), next: link(next), kind: 'map' }}>
   <article class="container map">
     <header class="map__head">
       <p class="back"><a href="/projects/level-design/">← level design archive</a></p>

@@ -42,7 +42,7 @@ const { number, title, id } = Astro.props;
   h2 {
     font-size: var(--fs-title);
     white-space: nowrap;
-    scroll-margin-top: calc(var(--fs-ghost) / 2 + 5rem);
+    scroll-margin-top: calc(var(--fs-ghost) / 2 + var(--sticky-top) + 1.5rem);
   }
 
   .rule {

@@ -37,3 +37,23 @@ export function breadcrumbJsonLd(trail: Crumb[], site: URL) {
     })),
   };
 }
+
+export interface PathSegment {
+  text: string;
+  /** null for a segment with no page of its own (tags). */
+  href: string | null;
+  current: boolean;
+}
+
+/** The URL as a terminal path for the secondary bar: "~" then one segment per folder, each linking to its page. */
+export function pathSegments(pathname: string): PathSegment[] {
+  const segments = pathname.split('/').filter(Boolean);
+  return [
+    { text: '~', href: '/', current: segments.length === 0 },
+    ...segments.map((segment, i) => ({
+      text: segment,
+      href: NO_PAGE.has(segment) && i < segments.length - 1 ? null : `/${segments.slice(0, i + 1).join('/')}/`,
+      current: i === segments.length - 1,
+    })),
+  ];
+}
