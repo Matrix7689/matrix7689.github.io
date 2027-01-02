@@ -1,6 +1,7 @@
 ---
-// Project screenshots on the detail page (Antariksh project): a static stack at the detail preset, lazy, each
-// linking to its build-made 1920 px WebP like the map gallery. No slideshow, so project pages add no JS.
+// Project screenshots on the detail page: a static stack at the detail preset, lazy, each linking to its
+// build-made 1920 px WebP like the map gallery. No slideshow, so project pages add no JS. The page may use
+// several, placed between body sections; two or more portrait (phone) shots sit side by side in a row.
 import type { ImageMetadata } from 'astro';
 import Img from './Img.astro';
 import { largeUrl } from '../lib/images';
@@ -12,14 +13,16 @@ interface Props {
 
 const { images, title } = Astro.props;
 const items = await Promise.all(images.map(async (image) => ({ ...image, large: await largeUrl(image.src) })));
+const row = images.length > 1 && images.every(({ src }) => src.height > src.width);
+const sizes = row ? `(min-width: 64rem) 13rem, ${Math.ceil(100 / images.length)}vw` : '(min-width: 64rem) 42rem, 100vw';
 ---
 
-<ul class="shots" role="list" aria-label={`${title} screenshots`}>
+<ul class:list={['shots', { 'shots--row': row }]} role="list" aria-label={`${title} screenshots`}>
   {
     items.map((image) => (
       <li>
         <a class="shot" href={image.large}>
-          <Img src={image.src} alt={image.alt} preset="detail" sizes="(min-width: 64rem) 42rem, 100vw" />
+          <Img src={image.src} alt={image.alt} preset="detail" sizes={sizes} />
           <span class="shot__label">
             view full size <span aria-hidden="true">→</span>
           </span>
@@ -33,6 +36,13 @@ const items = await Promise.all(images.map(async (image) => ({ ...image, large: 
   .shots {
     display: grid;
     gap: var(--space-6);
+    max-width: 42rem;
+  }
+
+  /* Phone shots side by side, all in one row (three across even on a phone). */
+  .shots--row {
+    grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+    gap: var(--space-4);
   }
 
   /* Shrinks to the image, so the label sits under a narrow phone shot rather than at the column's edge. */
@@ -43,11 +53,20 @@ const items = await Promise.all(images.map(async (image) => ({ ...image, large: 
     text-decoration: none;
   }
 
-  /* Tall phone screenshots are capped at 40rem high (about 290 px wide) instead of filling the column. */
+  /* A lone tall phone screenshot is capped at 28rem high (about 200 px wide) instead of filling the column. */
   .shot :global(img) {
     width: auto;
-    max-height: 40rem;
+    max-height: 28rem;
     border: var(--hairline) solid var(--border);
+  }
+
+  .shots--row .shot {
+    justify-self: stretch;
+  }
+
+  .shots--row .shot :global(img) {
+    width: 100%;
+    max-height: none;
   }
 
   .shot:hover :global(img),

@@ -45,8 +45,10 @@ const projects = defineCollection({
       // links.more: extra outbound text links (label, url), shown after GitHub and live.
       links: z.object({ github: z.url().optional(), live: z.url().optional(), more: z.array(z.object({ label: z.string(), url: z.url() })).optional() }),
       cover: image().optional(),
-      // Screenshots for the detail page; alt describes only what is visible in the frame.
-      gallery: z.array(z.object({ src: image(), alt: z.string() })).optional(),
+      // Screenshots for the detail page; alt describes only what is visible in the frame. `after` places a shot
+      // after the body section with that h2 text ("top": before the text); shots sharing one sit side by side
+      // when they are all portrait. Shots without it go in the gallery after the body.
+      gallery: z.array(z.object({ src: image(), alt: z.string(), after: z.string().optional() })).optional(),
       // caption: the text description shown beside the video (SPEC §6.2), describing only what the recording shows.
       video: z.object({ mp4: z.string().startsWith('/media/'), webm: z.string().startsWith('/media/'), poster: image(), caption: z.string() }).optional(),
       featured: z.boolean().default(true),

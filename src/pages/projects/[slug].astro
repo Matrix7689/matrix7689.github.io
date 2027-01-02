@@ -1,7 +1,7 @@
 ---
 // Project detail page (SPEC Stage 6 task 2, §4.5): title, summary, SpecTable of facts, body (facts from
 // the content file only), media (demo Video or the cover at the detail preset), links, prev/next by order.
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import SpecTable from '../../components/SpecTable.astro';
 import Img from '../../components/Img.astro';
@@ -10,6 +10,7 @@ import Video from '../../components/Video.astro';
 import Button from '../../components/Button.astro';
 import PrevNext from '../../components/PrevNext.astro';
 import { PROJECTS_PAGE } from '../../data/pages';
+import { splitSections, placeShots } from '../../lib/sections';
 
 export async function getStaticPaths() {
   const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
@@ -27,7 +28,9 @@ interface Props {
 
 const { project, prev, next } = Astro.props;
 const { title, summary, year, stack, context, license, builtWith, links, cover, gallery, video } = project.data;
-const { Content } = await render(project);
+// The body split at its h2s, with screenshots placed between sections by their `after` (lib/sections).
+const sections = splitSections(project.rendered?.html ?? '');
+const { top, bySection, rest } = placeShots(sections, gallery ?? []);
 
 // Short link text: "Matrix7689/Halma-AI" for repositories, the bare host for live demos.
 const bare = (url: string) => url.replace(/^https?:\/\/(github\.com\/)?/, '').replace(/\/$/, '');
@@ -81,22 +84,33 @@ const pageTitle = `${title} · Jay Parekh`;
 
     <div class="project__grid">
       <div class="project__main">
-        <div class="prose project__body">
-          <Content />
+        <div class="project__body">
+          {top.length > 0 && <ProjectGallery images={top} title={title} />}
+          {
+            sections.map((section, i) => (
+              <>
+                <div class="prose project__section" set:html={section.html} />
+                {bySection[i]!.length > 0 && <ProjectGallery images={bySection[i]!} title={title} />}
+              </>
+            ))
+          }
         </div>
 
-        <section class="media" aria-label="Media">
-          {
-            gallery ? (
-              <ProjectGallery images={gallery} title={title} />
-            ) : video ? (
-              <Video mp4={video.mp4} webm={video.webm} poster={video.poster} label={video.caption} name={`${title} demo`} />
-            ) : (
-              cover && <Img src={cover} alt={`${title}: screenshot`} preset="detail" sizes="(min-width: 64rem) 42rem, 100vw" class="media__img" />
-            )
-          }
-          {!gallery && <p class="muted media__note">{PROJECTS_PAGE.screenshotsNote}</p>}
-        </section>
+        {
+          /* Left out when every screenshot was placed in the body. */
+          !(gallery && rest.length === 0) && (
+            <section class="media" aria-label="Media">
+              {gallery ? (
+                <ProjectGallery images={rest} title={title} />
+              ) : video ? (
+                <Video mp4={video.mp4} webm={video.webm} poster={video.poster} label={video.caption} name={`${title} demo`} />
+              ) : (
+                cover && <Img src={cover} alt={`${title}: screenshot`} preset="detail" sizes="(min-width: 64rem) 42rem, 100vw" class="media__img" />
+              )}
+              {!gallery && <p class="muted media__note">{PROJECTS_PAGE.screenshotsNote}</p>}
+            </section>
+          )
+        }
 
 
       </div>
@@ -172,12 +186,21 @@ const pageTitle = `${title} · Jay Parekh`;
     min-width: 0;
   }
 
+  /* Sections and the screenshots between them. */
+  /* minmax(0, 1fr): a screenshot's width must not widen the column (a height-capped image's min-content is
+     its full width). */
   .project__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  .project__section {
     display: grid;
     gap: var(--space-4);
   }
 
-  .project__body :global(ul) {
+  .project__section :global(ul) {
     display: grid;
     gap: var(--space-3);
     padding: 0;
@@ -186,13 +209,13 @@ const pageTitle = `${title} · Jay Parekh`;
 
   /* The marker sits in the left padding, not a grid column, so inline code and links in an item stay in the
      text flow (a grid made each of them a cell of its own). */
-  .project__body :global(li) {
+  .project__section :global(li) {
     position: relative;
     padding-left: calc(3ch + var(--space-3));
   }
 
   /* [*] bullets (DesignSpec §2.1), as on the home page roles. */
-  .project__body :global(li)::before {
+  .project__section :global(li)::before {
     content: '[*]' / '';
     position: absolute;
     left: 0;
